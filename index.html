@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Little Universe Called Ritu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Poppins:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ffc2e0;
+      --lav: #c9b3ff;
+      --gold: #ffd98a;
+      --txt: #f6eeff;
+      color-scheme: dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      font-family: Poppins, system-ui, sans-serif;
+      color: var(--txt);
+      background: radial-gradient(ellipse at 50% 0%, #4a2480 0%, #2a1250 45%, #12062a 100%);
+      overflow: hidden
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 20px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(.98);
+      transition: opacity .9s, transform .9s, visibility .9s
+    }
+
+    .scene.on {
+      opacity: 1;
+      visibility: visible;
+      transform: none
+    }
+
+    .hand {
+      font-family: Caveat, cursive
+    }
+
+    h1 {
+      font-family: Caveat, cursive;
+      font-size: clamp(2.2rem, 8vw, 4rem);
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--pink), var(--gold), var(--lav));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1
+    }
+
+    p {
+      line-height: 1.7;
+      font-weight: 300;
+      max-width: 34rem
+    }
+
+    .sub {
+      opacity: .85;
+      margin-top: 14px;
+      font-size: 1.05rem
+    }
+
+    .btn {
+      margin-top: 30px;
+      padding: 15px 32px;
+      border: 0;
+      border-radius: 99px;
+      font: 600 1rem Poppins, sans-serif;
+      color: #2a1250;
+      background: linear-gradient(135deg, var(--pink), var(--gold));
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 194, 224, .55);
+      animation: glow 2.4s ease-in-out infinite;
+      transition: transform .2s
+    }
+
+    .btn:active {
+      transform: scale(.95)
+    }
+
+    .btn.hide {
+      display: none
+    }
+
+    @keyframes glow {
+      50% {
+        box-shadow: 0 0 48px rgba(255, 217, 138, .8)
+      }
+    }
+
+    .fade {
+      animation: rise 1.2s both
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px)
+      }
+    }
+
+    .name span {
+      display: inline-block;
+      animation: pop .9s both;
+      font-size: clamp(2.6rem, 11vw, 5.5rem)
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(.4) rotate(-12deg)
+      }
+    }
+
+    .float {
+      position: fixed;
+      z-index: 1;
+      pointer-events: none;
+      animation: up linear infinite;
+      opacity: .85
+    }
+
+    @keyframes up {
+      from {
+        transform: translateY(110vh) rotate(0)
+      }
+
+      to {
+        transform: translateY(-20vh) rotate(25deg)
+      }
+    }
+
+    #cake {
+      width: min(250px, 64vw);
+      margin-top: 18px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 22px rgba(255, 194, 224, .45))
+    }
+
+    .flame {
+      transform-origin: center bottom;
+      animation: flick .35s ease-in-out infinite alternate;
+      transition: opacity .5s
+    }
+
+    @keyframes flick {
+      from {
+        transform: scale(1, 1) rotate(-3deg)
+      }
+
+      to {
+        transform: scale(.88, 1.12) rotate(3deg)
+      }
+    }
+
+    .out .flame {
+      opacity: 0;
+      animation: none
+    }
+
+    .msg {
+      max-width: 34rem;
+      text-align: left;
+      max-height: 72vh;
+      overflow-y: auto;
+      padding: 26px 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .15);
+      backdrop-filter: blur(8px)
+    }
+
+    .msg p {
+      margin-bottom: 14px;
+      min-height: 1.7em
+    }
+
+    .msg p:last-child {
+      font-family: Caveat, cursive;
+      font-size: 1.9rem;
+      color: var(--pink)
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: min(640px, 100%);
+      margin-top: 22px
+    }
+
+    @media(min-width:620px) {
+      .cards {
+        grid-template-columns: repeat(3, 1fr)
+      }
+    }
+
+    .card {
+      padding: 20px 12px;
+      min-height: 150px;
+      border-radius: 20px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background .4s, box-shadow .4s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .card .ic {
+      font-size: 2.2rem;
+      display: block
+    }
+
+    .card b {
+      font: 700 1.5rem Caveat, cursive;
+      color: var(--gold)
+    }
+
+    .card small {
+      font-size: .8rem;
+      line-height: 1.5;
+      font-weight: 300;
+      opacity: 0;
+      max-height: 0;
+      transition: opacity .6s, max-height .6s
+    }
+
+    .card.open {
+      background: rgba(255, 194, 224, .14);
+      box-shadow: 0 0 26px rgba(201, 179, 255, .4)
+    }
+
+    .card.open small {
+      opacity: 1;
+      max-height: 120px
+    }
+
+    .a1 .ic {
+      animation: bounce .9s 2
+    }
+
+    .a2 .ic {
+      animation: spin 1s
+    }
+
+    .a3 .ic {
+      animation: fly 1.2s
+    }
+
+    .a4 .ic {
+      animation: beat .6s 3
+    }
+
+    .a5 .ic {
+      animation: wob 1.4s
+    }
+
+    .a6 .ic {
+      animation: shim 1.2s
+    }
+
+    @keyframes bounce {
+      40% {
+        transform: translateY(-22px)
+      }
+
+      70% {
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(720deg) scale(1.2)
+      }
+    }
+
+    @keyframes fly {
+      40% {
+        transform: translate(30px, -30px) rotate(20deg)
+      }
+
+      to {
+        transform: none
+      }
+    }
+
+    @keyframes beat {
+      50% {
+        transform: scale(1.4);
+        filter: drop-shadow(0 0 12px #ff8fc4)
+      }
+    }
+
+    @keyframes wob {
+      25% {
+        transform: rotate(-14deg)
+      }
+
+      50% {
+        transform: rotate(14deg)
+      }
+
+      75% {
+        transform: rotate(-7deg)
+      }
+    }
+
+    @keyframes shim {
+      30% {
+        transform: scale(1.5);
+        filter: brightness(2)
+      }
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--lav);
+      width: 10px;
+      height: 10px;
+      animation: rip 1.2s forwards;
+      pointer-events: none
+    }
+
+    @keyframes rip {
+      to {
+        transform: scale(18);
+        opacity: 0
+      }
+    }
+
+    #gift {
+      width: 150px;
+      height: 150px;
+      position: relative;
+      cursor: pointer;
+      margin: 20px auto 0;
+      animation: sway 2.6s ease-in-out infinite
+    }
+
+    @keyframes sway {
+      50% {
+        transform: rotate(3deg) translateY(-6px)
+      }
+    }
+
+    #gift .bx {
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      right: 10px;
+      height: 95px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #b88cff, #7a4fd1)
+    }
+
+    #gift .lid {
+      position: absolute;
+      top: 18px;
+      left: 0;
+      right: 0;
+      height: 42px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ffb3d9, #e27fb5);
+      transition: transform .9s cubic-bezier(.3, 1.6, .5, 1)
+    }
+
+    #gift i {
+      position: absolute;
+      left: 50%;
+      width: 18px;
+      margin-left: -9px;
+      background: var(--gold);
+      top: 18px;
+      bottom: 0
+    }
+
+    #gift .lid i {
+      top: 0;
+      bottom: 0
+    }
+
+    #gift.open {
+      animation: none
+    }
+
+    #gift.open .lid {
+      transform: translate(40px, -80px) rotate(24deg)
+    }
+
+    #giftmsg {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 1.4s .5s
+    }
+
+    #giftmsg.show {
+      opacity: 1;
+      max-height: 600px
+    }
+
+    #giftmsg p {
+      margin: 16px auto 0
+    }
+
+    .final h1 {
+      font-size: clamp(3rem, 13vw, 6.5rem);
+      text-shadow: 0 0 40px rgba(255, 217, 138, .5)
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+  <audio id="background-music" src="YTDown.com_YouTube_Media_5mvCVJIZWtA_RADWIMPS-Suzume-Lyrics-ft-Toaka_008_128k.m4a"
+    preload="auto" loop></audio>
+
+  <section class="scene on" id="s0">
+    <div class="hand fade" style="font-size:clamp(2.4rem,9vw,4rem);color:var(--pink)">Hey Ritu! ✨</div>
+    <p class="sub fade" style="animation-delay:.6s">Ajk bole ki day tomar.<br>Tomar jonno ekta chhoto
+      kichu opekkha korche. Temon kichu nah tomar vlo o na lagte pare but tarpor o...</p>
+    <button class="btn fade" style="animation-delay:1.2s" id="open">Open Your Little Surprise </button>
+  </section>
+
+  <section class="scene" id="s1">
+    <h1 class="name" id="hb"></h1>
+    <p class="sub" id="hbsub"></p>
+    <svg id="cake" viewBox="0 0 200 190" aria-label="Birthday cake, tap to blow candles">
+      <ellipse cx="100" cy="176" rx="92" ry="9" fill="#3b1a63" />
+      <rect x="22" y="128" width="156" height="46" rx="10" fill="#e9a6d0" />
+      <rect x="40" y="86" width="120" height="44" rx="10" fill="#c9b3ff" />
+      <path d="M22 134q12 14 24 0t24 0t24 0t24 0t24 0t24 0t12 8v-14H22z" fill="#fff4fb" />
+      <path d="M40 92q10 12 20 0t20 0t20 0t20 0t20 0t20 4v-12H40z" fill="#fff4fb" />
+      <g id="cs"></g>
+    </svg>
+    <p id="hint" class="sub" style="font-size:.9rem">Tap the cake, make a wish, and blow the candles ✨</p>
+    <button class="btn hide" id="n1">Continue</button>
+  </section>
+
+  <section class="scene" id="s2">
+    <div class="msg" id="msg"></div>
+    <button class="btn hide" id="n2">Continue</button>
+  </section>
+
+  <section class="scene" id="s3">
+    <h1>A Few Little Wishes for You</h1>
+    <p class="sub" style="font-size:.9rem">Prottekta card e tap koro</p>
+    <div class="cards" id="cards"></div>
+    <button class="btn hide" id="n3">Continue</button>
+  </section>
+
+  <section class="scene" id="s4">
+    <h1>A Little Birthday Surprise</h1>
+    <p class="sub" id="gh" style="font-size:.9rem">Gift box ta e tap koro 🎁</p>
+    <div id="gift">
+      <div class="bx"><i></i></div>
+      <div class="lid"><i></i></div>
+    </div>
+    <div id="giftmsg">
+      <p class="hand" style="font-size:2rem;color:var(--pink)">One more thing, Ritu...</p>
+      <p>Ami asha kori, ei bochhor er dike takale tumi nijer jonno r o beshy vabba.</p>
+      <p>Tomar shopno, tomar khushi, ar shamner shob shundor muhurtogulor jonno shubhechchha roilo!</p>
+      <button class="btn" id="n4">Continue</button>
+    </div>
+  </section>
+
+  <section class="scene final" id="s5">
+    <h1 class="fade">Keep Shining, Ritu. ✨</h1>
+    <p class="sub fade" style="animation-delay:.8s">Tomar moto manush ache bole prithibita ektu hole-o beshi shundor.
+    </p>
+    <p class="hand fade" style="font-size:2.2rem;color:var(--gold);animation-delay:1.6s;margin-top:18px">Happy Birthday
+      Once Again! 🎂</p>
+    <button class="btn fade" style="animation-delay:2.4s" id="again">Celebrate Again</button>
+  </section>
+
+  <script>
+    const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
+    const backgroundMusic = $('#background-music');
+    backgroundMusic.volume = 0.08;
+    /* ---------- canvas: stars, dust, confetti ---------- */
+    const cv = $('#c'), x = cv.getContext('2d'); let W, H, stars = [], fx = [];
+    function size() {
+      const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+      stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + .3, p: Math.random() * 6, s: Math.random() * .02 + .01, v: Math.random() * .15 + .03 }))
+    }
+    addEventListener('resize', size); size();
+    function burst(px, py, list, n = 26) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = Math.random() * 6 + 2; fx.push({ x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4, g: .18, l: 1, t: list[i % list.length], sz: Math.random() * 12 + 8 }) } }
+    const CONF = ['✨', '🌸', '💜', '⭐', '🎀', '🦋'], COL = ['#ffc2e0', '#ffd98a', '#c9b3ff', '#fff'];
+    function confetti() { for (let i = 0; i < 40; i++)fx.push({ x: Math.random() * W, y: -20, vx: (Math.random() - .5) * 2, vy: Math.random() * 2 + 1.5, g: .01, l: 1.6, c: COL[i % 4], sz: Math.random() * 6 + 3, rot: Math.random() * 6 }) }
+    (function loop() {
+      x.clearRect(0, 0, W, H);
+      for (const s of stars) { s.p += s.s; s.y -= s.v; if (s.y < -4) { s.y = H + 4; s.x = Math.random() * W } x.globalAlpha = .4 + .6 * Math.abs(Math.sin(s.p)); x.fillStyle = '#fff'; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.28); x.fill() }
+      fx = fx.filter(p => p.l > 0); for (const p of fx) {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.l -= .012; x.globalAlpha = Math.max(0, Math.min(1, p.l));
+        if (p.t) { x.font = p.sz + 'px serif'; x.fillText(p.t, p.x, p.y) } else { x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.rot += .1); x.fillRect(-p.sz / 2, -p.sz / 4, p.sz, p.sz / 2); x.restore() }
+      }
+      x.globalAlpha = 1; requestAnimationFrame(loop)
+    })();
+    /* floating flowers, butterflies, balloons */
+    ['🌸', '🦋', '🌷', '✨', '🎈', '🦋', '🌸'].forEach((e, i) => {
+      const d = document.createElement('div'); d.className = 'float'; d.textContent = e;
+      d.style.cssText = `left:${8 + i * 13}%;font-size:${18 + i % 3 * 8}px;animation-duration:${16 + i * 3}s;animation-delay:-${i * 4}s`; document.body.appendChild(d)
+    });
+    /* ---------- scene flow ---------- */
+    let cur = 0; const go = n => {
+      document.querySelectorAll('.scene').forEach((s, i) => s.classList.toggle('on', i === n)); cur = n;
+      if (n === 1) reveal(); if (n === 2) story(); if (n === 5) { burst(W / 2, H / 3, CONF, 40) }
+    };
+    $('#open').onclick = e => {
+      backgroundMusic.play().catch(error => console.error('Background music could not be played:', error));
+      burst(e.clientX, e.clientY, CONF, 40); setTimeout(() => go(1), 700)
+    };
+    /* birthday reveal */
+    function reveal() {
+      const hb = $('#hb'); hb.innerHTML = '';
+      'HAPPY BIRTHDAY, RITU!'.split(' ').forEach((w, wi, a) => { const wd = document.createElement('div'); w.split('').forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (wi * .6 + i * .07) + 's'; wd.appendChild(s) }); hb.appendChild(wd) });
+      $('#hbsub').textContent = 'Aaj hasle amak r treat dite hobe nah. Ektu smile please {😊} r mood kharap thakle 2 ta gali diye then ektu smile';
+      $('#cake').classList.remove('out'); $('#hint').style.display = ''; $('#n1').classList.add('hide');
+      $('#cs').innerHTML = [70, 100, 130].map(cx => `<rect x="${cx - 4}" y="58" width="8" height="30" rx="3" fill="#ffd98a"/><g class="flame"><ellipse cx="${cx}" cy="50" rx="6" ry="11" fill="#ffb347"/><ellipse cx="${cx}" cy="53" rx="3" ry="6" fill="#fff6c9"/></g>`).join('');
+      setTimeout(confetti, 1200); clearTimeout(window.t1); window.t1 = setTimeout(() => $('#n1').classList.remove('hide'), 9000)
+    }
+    $('#cake').onclick = e => {
+      const c = $('#cake'); if (c.classList.contains('out')) return; c.classList.add('out'); burst(e.clientX, e.clientY, ['💨', '✨', '🌸'], 18); confetti();
+      $('#hint').textContent = 'Wish ta shotti hok, Ritu 🌸'; $('#n1').classList.remove('hide')
+    };
+    $('#n1').onclick = () => go(2);
+    /* heartfelt message (Banglish) with typing */
+    const M = ["Ritu, sotti bolte eisob Birthday or any other day amr mote protidin e special howa uchit kintu protidin chailei ei vabe kaw k hotat kore wish kora jay nah So..",
+      "Aaj tomar din, Ritu. Tomar to graduation o complete hoye jabe soon, er ag obdi mone raikho amak. ",
+      "Ritu, ektu long hoile mind korba na to, nah korba  na tumi mind ami jani Tomak onk thnx onk kichur jonno, r ajk to tomar Birthday to trt diba nki niba hm hm!!",
+      "Ritu ami toamk khub beshy chini bolbo nah amak o hoyto chino nah , mone hoy dekho o nai kokhono-- jai hok Ritu Nijer moto-i thakio, ami jani you are not okay at all sometimes- ami bolle o eta thik hoye jabe nah kintu I wish jeno hoy, ar mone rekho, jibon er shob bhalo jinish tumi deserve koro.",
+      "Ei notun bochhor tomar jonno ki rekheche ami jani na, kintu mon theke asha kori ta hobe onek shundor kichu.",
+      "Hashte thako, boro hote thako, ar ajk ekta smile MUST madam. {Banglay likha dorker cilo tai nah  {Sorry 🙂}}",
+      "Happy Birthday, Ritu! 🌸"].map(s => s.replace('rekhe6e', 'rekhechhe'));
+    let typing = 0;
+    async function story() {
+      const box = $('#msg'); box.innerHTML = ''; $('#n2').classList.add('hide'); const id = ++typing;
+      for (const t of M) {
+        const p = document.createElement('p'); box.appendChild(p);
+        for (let i = 1; i <= t.length; i++) { if (id !== typing) return; p.textContent = t.slice(0, i); if (i % 12 == 0) box.scrollTop = box.scrollHeight; await wait(26) }
+        box.scrollTop = box.scrollHeight; await wait(450)
+      }
+      burst(W / 2, H / 2, ['🌸', '✨'], 20); $('#n2').classList.remove('hide')
+    }
+    $('#n2').onclick = () => go(3);
+    /* wishes */
+    const W6 = [['😊', 'Happiness', 'Ghmao Joldi'], ['🌟', 'Success', 'Tomar porishrom boro boro shafollo hoye phire ashuk.'], ['🧭', 'Adventure', 'Already kom advanture jay nai life e tai nah'], ['🔥', 'Courage', 'Shopno chhuye dekhar and vlo thakar shahosh jeno shobshomoy pao.'], ['🌙', 'Peace', 'Oita to jay ase tai na When you leave everything to ALlah Life become peacefull'], ['🪄', 'Magic', 'Koto kichu porailam tomak diye magic hihi']];
+    const grid = $('#cards'); W6.forEach((w, i) => {
+      const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<span class="ic">${w[0]}</span><b>${w[1]}</b><small>${w[2]}</small>`;
+      d.onclick = e => {
+        const first = !d.classList.contains('open'); d.classList.add('open'); d.classList.remove('a' + (i + 1)); void d.offsetWidth; d.classList.add('a' + (i + 1));
+        const r = d.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 30, [w[0], '✨'], 12);
+        if (i == 4) { const rp = document.createElement('div'); rp.className = 'ripple'; rp.style.left = (e.clientX - r.left) + 'px'; rp.style.top = (e.clientY - r.top) + 'px'; d.appendChild(rp); setTimeout(() => rp.remove(), 1300) }
+        if (document.querySelectorAll('.card.open').length == 6) $('#n3').classList.remove('hide')
+      }; grid.appendChild(d)
+    });
+    $('#n3').onclick = () => go(4);
+    /* gift */
+    $('#gift').onclick = e => { const g = $('#gift'); if (g.classList.contains('open')) return; g.classList.add('open'); const r = g.getBoundingClientRect(); burst(r.left + 75, r.top + 20, ['✨', '🎉', '🌸', '⭐'], 40); confetti(); $('#gh').style.display = 'none'; $('#giftmsg').classList.add('show') };
+    $('#n4').onclick = () => go(5);
+    /* restart */
+    $('#again').onclick = () => {
+      $('#gift').classList.remove('open'); $('#giftmsg').classList.remove('show'); $('#gh').style.display = '';
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('open')); $('#n3').classList.add('hide'); typing++; go(1)
+    };
+  </script>
+</body>
+
+</html>
